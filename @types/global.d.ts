@@ -6,3 +6,15 @@ export type MapBox = {
   ne_latitude: number;
   ne_longitude: number;
 };
+
+export type MapBoxOnPressEvent = {
+  features: GeoJSON.Feature[];
+  coordinates: {
+    latitude: number;
+    longitude: number;
+  };
+  point: {
+    x: number;
+    y: number;
+  };
+};

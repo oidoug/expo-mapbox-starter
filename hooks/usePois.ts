@@ -15,10 +15,9 @@ function toFeatureCollection(items: ArgoPoi[]) {
         type: "Feature",
         geometry: { type: "Point", coordinates: [p.longitude, p.latitude] },
         properties: {
-          id: p.id,
           type: p.kind ?? "unknown",
-          name: p.name ?? "",
           updated_at: p.updated_at ?? "",
+          ...p,
         },
       })),
   } as GeoJSON.FeatureCollection<GeoJSON.Point, any>;

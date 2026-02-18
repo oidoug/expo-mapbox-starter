@@ -3,22 +3,33 @@ import debounce from "lodash.debounce";
 import React, { useMemo, useState } from "react";
 import { View } from "react-native";
 
-import { MapBox } from "@/@types/global";
+import { MapBox, MapBoxOnPressEvent } from "@/@types/global";
 import { boundsToMapbox, mapBoxChangedEnough } from "@/helpers/map";
 import { storage } from "@/helpers/storage";
 import usePois from "@/hooks/usePois";
 
+import DetailModal from "./DetailModal";
 import FilterModal from "./FilterModal";
 import Footer from "./Footer";
 import { poiCircleLayer, poiSymbolLayer } from "./layers";
 
 Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_KEY || "");
 
+// TODO: usar local do usuario
+const CENTER_MAP = [-73.5775844958496, 40.78942458057269];
+
 const Map = () => {
   const lastBboxRef = React.useRef<MapBox | null>(null);
 
   const [mapBox, setMapBox] = useState<MapBox | null>(null);
   const [modalFilterVisible, setModalFilterVisible] = useState(false);
+  const [modalDetailVisible, setModalDetailVisible] = useState<{
+    status: boolean;
+    detail: MapBoxOnPressEvent | null;
+  }>({
+    status: false,
+    detail: null,
+  });
 
   const { fc, loading, offline, clear } = usePois(mapBox);
 
@@ -43,9 +54,6 @@ const Map = () => {
     [],
   );
 
-  // TODO: usar local do usuario
-  const CENTER_MAP = [-73.5775844958496, 40.78942458057269];
-
   const toggleModal = (status: boolean) => {
     setModalFilterVisible(status);
   };
@@ -62,6 +70,10 @@ const Map = () => {
     setMapBox(next);
 
     toggleModal(false);
+  };
+
+  const handleItemPress = (e: MapBoxOnPressEvent) => {
+    setModalDetailVisible({ status: true, detail: e });
   };
 
   React.useEffect(() => {
@@ -85,6 +97,7 @@ const Map = () => {
           id="pois"
           shape={fc as any}
           hitbox={{ width: 20, height: 20 }}
+          onPress={handleItemPress}
         >
           <Mapbox.CircleLayer
             id={poiCircleLayer.id}
@@ -113,6 +126,14 @@ const Map = () => {
         visible={modalFilterVisible}
         handleResetCacheAndReload={handleResetCacheAndReload}
         closeModal={() => toggleModal(false)}
+      />
+
+      <DetailModal
+        visible={modalDetailVisible.status}
+        detail={modalDetailVisible.detail}
+        closeModal={() =>
+          setModalDetailVisible({ status: false, detail: null })
+        }
       />
     </View>
   );

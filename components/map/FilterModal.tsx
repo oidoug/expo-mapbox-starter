@@ -21,15 +21,15 @@ const FilterModal = ({
     >
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
-          <Text style={styles.modalTitle}>Filtros & Ações</Text>
+          <Text style={styles.modalTitle}>Filters & Actions</Text>
 
           <View style={styles.modalFooter}>
             <Button
               onPress={handleResetCacheAndReload}
-              title="Limpar cache e reiniciar"
+              title="Clear Cache & Reload"
             />
 
-            <Button onPress={closeModal} title="Fechar" />
+            <Button onPress={closeModal} title="Close" />
           </View>
         </View>
       </View>
