@@ -1,16 +1,15 @@
-import { useRef, useState } from "react";
 import Mapbox, {
-  MapView,
   Camera,
-  ShapeSource,
-  SymbolLayer,
   Images,
+  MapView,
+  ShapeSource,
   StyleURL,
+  SymbolLayer,
 } from "@rnmapbox/maps";
-// @ts-ignore - @turf packages have type resolution issues with package.json exports
-import { featureCollection, feature, point } from "@turf/helpers";
+import { feature, featureCollection, point } from "@turf/helpers";
+import React, { useRef, useState } from "react";
 
-import MarkerIcon from "../assets/images/marker.png";
+const MarkerIcon = require("../assets/images/marker.png");
 
 Mapbox.setAccessToken("YOUR KEY");
 
@@ -23,19 +22,27 @@ const styles = {
 
 const Map = () => {
   const cameraRef = useRef<Camera>(null);
-  const [stateFeatureCollection, setStateFeatureCollection] = useState<GeoJSON.FeatureCollection>(
-    featureCollection([point([-73.970895, 40.723279])]),
-  );
+  const [stateFeatureCollection, setStateFeatureCollection] =
+    useState<GeoJSON.FeatureCollection>(
+      featureCollection([point([-73.970895, 40.723279])]),
+    );
 
   const onPress = (e: GeoJSON.Feature) => {
     const aFeature = feature(e.geometry);
     aFeature.id = `${Date.now()}`;
 
-    setStateFeatureCollection(featureCollection([...stateFeatureCollection.features, aFeature]));
+    setStateFeatureCollection(
+      featureCollection([...stateFeatureCollection.features, aFeature]),
+    );
   };
 
   const onSourceLayerPress = (e: any) => {
-    console.log("You pressed a layer here are your features:", e.features, e.coordinates, e.point);
+    console.log(
+      "You pressed a layer here are your features:",
+      e.features,
+      e.coordinates,
+      e.point,
+    );
   };
 
   return (
@@ -48,13 +55,19 @@ const Map = () => {
             centerCoordinate: [-73.970895, 40.723279],
           }}
         />
+
         <ShapeSource
           id="symbolLocationSource"
           hitbox={{ width: 20, height: 20 }}
           onPress={(e) => onSourceLayerPress(e)}
           shape={stateFeatureCollection}
         >
-          <SymbolLayer id="symbolLocationSymbols" minZoomLevel={1} style={styles.icon} />
+          <SymbolLayer
+            id="symbolLocationSymbols"
+            minZoomLevel={1}
+            style={styles.icon}
+          />
+
           <Images images={{ icon: MarkerIcon }} />
         </ShapeSource>
       </MapView>
