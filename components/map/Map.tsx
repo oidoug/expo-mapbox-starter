@@ -15,7 +15,7 @@ import { poiCircleLayer, poiSymbolLayer } from "./layers";
 
 Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_KEY || "");
 
-// TODO: usar local do usuario
+// TODO: Da pra usar a Localizacao do usuario pra centralizar o mapa, mas por enquanto deixei fixo em NY pra facilitar os testes
 const CENTER_MAP = [-73.5775844958496, 40.78942458057269];
 
 const Map = () => {
