@@ -26,7 +26,7 @@ const Footer = ({
     <View style={styles.container}>
       <View style={styles.column}>
         <Text style={{ fontWeight: "600" }}>
-          POIs: {featureCount} {loading ? "• carregando..." : ""}{" "}
+          POIs: {featureCount} {loading ? "• loading..." : ""}{" "}
           {offline ? "• OFFLINE" : ""}
         </Text>
 
