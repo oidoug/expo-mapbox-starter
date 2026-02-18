@@ -1,4 +1,5 @@
 import Mapbox from "@rnmapbox/maps";
+import * as Haptics from "expo-haptics";
 import debounce from "lodash.debounce";
 import React, { useMemo, useState } from "react";
 import { View } from "react-native";
@@ -73,6 +74,8 @@ const Map = () => {
   };
 
   const handleItemPress = (e: MapBoxOnPressEvent) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
     setModalDetailVisible({ status: true, detail: e });
   };
 
