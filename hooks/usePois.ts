@@ -32,7 +32,7 @@ const usePois = (mapBox: MapBox | null) => {
   const [offline, setOffline] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
-  const key = useMemo(() => (mapBox ? mapBoxKey(mapBox) : null), [mapBox]);
+  const cacheKey = useMemo(() => (mapBox ? mapBoxKey(mapBox) : null), [mapBox]);
 
   useEffect(() => {
     let mounted = true;
@@ -52,13 +52,13 @@ const usePois = (mapBox: MapBox | null) => {
   }, []);
 
   useEffect(() => {
-    if (!mapBox || !key) return;
+    if (!mapBox || !cacheKey) return;
 
     let mounted = true;
 
     (async () => {
       // 1) Mostra cache do mapbox imediatamente, se tiver
-      const cached = cacheGet(key);
+      const cached = cacheGet(cacheKey);
 
       if (mounted && cached) {
         setFc(prev => mergeCollections([prev as any, cached as any]));
@@ -85,7 +85,7 @@ const usePois = (mapBox: MapBox | null) => {
         const { items } = await fetchPois(mapBox, abortRef.current.signal);
         const newFc = toFeatureCollection(items);
 
-        cachePut(key, newFc);
+        cachePut(cacheKey, newFc);
 
         if (!mounted) return;
 
@@ -102,7 +102,7 @@ const usePois = (mapBox: MapBox | null) => {
       mounted = false;
       abortRef.current?.abort();
     };
-  }, [mapBox?.sw_latitude, mapBox?.sw_longitude, mapBox?.ne_latitude, mapBox?.ne_longitude, key, mapBox]);
+  }, [mapBox?.sw_latitude, mapBox?.sw_longitude, mapBox?.ne_latitude, mapBox?.ne_longitude, cacheKey, mapBox]);
 
   const clear = () => {
     setFc(prev => ({ ...prev, features: [] }));
