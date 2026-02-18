@@ -2,9 +2,11 @@ export type ArgoPoi = {
   id: string | number;
   latitude: number;
   longitude: number;
-  type?: string;
-  name?: string;
-  updated_at?: string;
+  kind: string;
+  icon: string;
+  title: string;
+  name: string;
+  main_info: string;
   [k: string]: any;
 };
 

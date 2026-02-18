@@ -1,13 +1,9 @@
-import { createMMKV } from "react-native-mmkv";
+import { storage } from "@/helpers/storage";
 
-const KEY_PREFIX = "argo_pois_bbox_v1:";
+const KEY_PREFIX = "argo_pois_mapbox_v1:";
 
-const storage = createMMKV({
-  id: "argo-cache",
-});
-
-// arredonda bbox pra reduzir “chaves infinitas”
-export function bboxKey(b: {
+// arredonda mapbox pra reduzir “chaves infinitas”
+export function mapBoxKey(b: {
   sw_latitude: number; sw_longitude: number;
   ne_latitude: number; ne_longitude: number;
 }) {
@@ -52,7 +48,6 @@ export function cacheGetAll(): GeoJSONFeatureCollection[] {
 
   if (keys.length === 0) return [];
 
-  // const pairs = storage.multiGet(keys);
   const out: GeoJSONFeatureCollection[] = [];
 
 	for (const k of keys) {

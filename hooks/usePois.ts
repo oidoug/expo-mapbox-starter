@@ -1,17 +1,12 @@
 import * as Network from "expo-network";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { ArgoPoi } from "@/@types/api";
+import { MapBox } from "@/@types/global";
 import { fetchPois } from "@/api/argo";
-import { bboxKey, cacheGet, cacheGetAll, cachePut, mergeCollections } from "@/cache/poiCache";
+import { cacheGet, cacheGetAll, cachePut, mapBoxKey, mergeCollections } from "@/cache/poiCache";
 
-type BBox = {
-  sw_latitude: number;
-  sw_longitude: number;
-  ne_latitude: number;
-  ne_longitude: number;
-};
-
-function toFeatureCollection(items: any[]) {
+function toFeatureCollection(items: ArgoPoi[]) {
   return {
     type: "FeatureCollection",
     features: items
@@ -21,7 +16,7 @@ function toFeatureCollection(items: any[]) {
         geometry: { type: "Point", coordinates: [p.longitude, p.latitude] },
         properties: {
           id: p.id,
-          type: p.type ?? "unknown",
+          type: p.kind ?? "unknown",
           name: p.name ?? "",
           updated_at: p.updated_at ?? "",
         },
@@ -29,7 +24,7 @@ function toFeatureCollection(items: any[]) {
   } as GeoJSON.FeatureCollection<GeoJSON.Point, any>;
 }
 
-export function usePois(bbox: BBox | null) {
+const usePois = (mapBox: MapBox | null) => {
   const [fc, setFc] = useState<GeoJSON.FeatureCollection<GeoJSON.Point, any>>({
     type: "FeatureCollection",
     features: [],
@@ -38,7 +33,7 @@ export function usePois(bbox: BBox | null) {
   const [offline, setOffline] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
-  const key = useMemo(() => (bbox ? bboxKey(bbox) : null), [bbox]);
+  const key = useMemo(() => (mapBox ? mapBoxKey(mapBox) : null), [mapBox]);
 
   useEffect(() => {
     let mounted = true;
@@ -58,13 +53,14 @@ export function usePois(bbox: BBox | null) {
   }, []);
 
   useEffect(() => {
-    if (!bbox || !key) return;
+    if (!mapBox || !key) return;
 
     let mounted = true;
 
     (async () => {
-      // 1) Mostra cache do bbox imediatamente, se tiver
+      // 1) Mostra cache do mapbox imediatamente, se tiver
       const cached = cacheGet(key);
+
       if (mounted && cached) {
         setFc(prev => mergeCollections([prev as any, cached as any]));
       }
@@ -87,7 +83,7 @@ export function usePois(bbox: BBox | null) {
       setLoading(true);
 
       try {
-        const { items } = await fetchPois(bbox, abortRef.current.signal);
+        const { items } = await fetchPois(mapBox, abortRef.current.signal);
         const newFc = toFeatureCollection(items);
 
         cachePut(key, newFc);
@@ -107,7 +103,13 @@ export function usePois(bbox: BBox | null) {
       mounted = false;
       abortRef.current?.abort();
     };
-  }, [bbox?.sw_latitude, bbox?.sw_longitude, bbox?.ne_latitude, bbox?.ne_longitude, key, bbox]);
+  }, [mapBox?.sw_latitude, mapBox?.sw_longitude, mapBox?.ne_latitude, mapBox?.ne_longitude, key, mapBox]);
 
-  return { fc, loading, offline };
+  const clear = () => {
+    setFc(prev => ({ ...prev, features: [] }));
+  }
+
+  return { fc, loading, offline, clear };
 }
+
+export default usePois;

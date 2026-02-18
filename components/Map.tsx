@@ -11,7 +11,7 @@ import React, { useRef, useState } from "react";
 
 const MarkerIcon = require("../assets/images/marker.png");
 
-Mapbox.setAccessToken("YOUR KEY");
+Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_KEY || "");
 
 const styles = {
   icon: {
